@@ -2,16 +2,22 @@ import React, { useState, useEffect } from "react";
 import { View, StyleSheet, ScrollView, Pressable, ActivityIndicator, Alert } from "react-native";
 import Constants from "expo-constants";
 import { Feather } from "@expo/vector-icons";
+import { useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { useTheme } from "@/hooks/useTheme";
 import { useScreenInsets } from "@/hooks/useScreenInsets";
 import { Spacing, BorderRadius, Typography } from "@/constants/theme";
 import { syncPrices, getLastSyncTime, setLastSyncTime } from "@/utils/priceSync";
+import { RootStackParamList } from "@/navigation/RootNavigator";
+
+type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 export default function SettingsScreen() {
   const { theme } = useTheme();
   const insets = useScreenInsets();
+  const navigation = useNavigation<NavigationProp>();
   const [syncing, setSyncing] = useState(false);
   const [lastSync, setLastSync] = useState<string | null>(null);
 
@@ -256,6 +262,36 @@ export default function SettingsScreen() {
           </ThemedText>
         </ThemedView>
       </View>
+
+      <View style={styles.section}>
+        <ThemedText
+          style={[
+            styles.sectionTitle,
+            { fontSize: Typography.headingMedium.fontSize, fontWeight: Typography.headingMedium.fontWeight },
+          ]}
+        >
+          Legal
+        </ThemedText>
+        <ThemedView
+          style={[
+            styles.card,
+            { backgroundColor: theme.backgroundDefault, borderColor: theme.border },
+          ]}
+        >
+          <Pressable
+            onPress={() => navigation.navigate("PrivacyPolicy")}
+            style={({ pressed }) => [
+              styles.linkRow,
+              { opacity: pressed ? 0.7 : 1 },
+            ]}
+          >
+            <ThemedText style={[styles.label, { fontSize: Typography.bodyRegular.fontSize }]}>
+              Privacy Policy
+            </ThemedText>
+            <Feather name="chevron-right" size={20} color={theme.textSecondary} />
+          </Pressable>
+        </ThemedView>
+      </View>
     </ScrollView>
   );
 }
@@ -306,5 +342,11 @@ const styles = StyleSheet.create({
   },
   syncSubtext: {
     marginTop: Spacing.xs,
+  },
+  linkRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingVertical: Spacing.sm,
   },
 });
