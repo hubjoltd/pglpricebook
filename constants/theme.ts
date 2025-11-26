@@ -1,30 +1,44 @@
 import { Platform } from "react-native";
 
-const tintColorLight = "#007AFF";
-const tintColorDark = "#0A84FF";
+const primaryRed = "#DC143C";
+const accentRed = "#FF1744";
 
 export const Colors = {
   light: {
-    text: "#11181C",
+    text: "#1A1A1A",
+    textSecondary: "#666666",
     buttonText: "#FFFFFF",
-    tabIconDefault: "#687076",
-    tabIconSelected: tintColorLight,
-    link: "#007AFF",
+    tabIconDefault: "#666666",
+    tabIconSelected: primaryRed,
+    link: primaryRed,
+    primary: primaryRed,
+    accent: accentRed,
+    border: "#E5E5E5",
+    searchBackground: "#F5F5F5",
+    success: "#4CAF50",
+    error: "#F44336",
     backgroundRoot: "#FFFFFF", // Elevation 0
-    backgroundDefault: "#F2F2F2", // Elevation 1
-    backgroundSecondary: "#E6E6E6", // Elevation 2
-    backgroundTertiary: "#D9D9D9", // Elevation 3
+    backgroundDefault: "#FFFFFF", // Elevation 1
+    backgroundSecondary: "#F9F9F9", // Elevation 2
+    backgroundTertiary: "#F5F5F5", // Elevation 3
   },
   dark: {
-    text: "#ECEDEE",
+    text: "#1A1A1A",
+    textSecondary: "#666666",
     buttonText: "#FFFFFF",
-    tabIconDefault: "#9BA1A6",
-    tabIconSelected: tintColorDark,
-    link: "#0A84FF",
-    backgroundRoot: "#1F2123", // Elevation 0
-    backgroundDefault: "#2A2C2E", // Elevation 1
-    backgroundSecondary: "#353739", // Elevation 2
-    backgroundTertiary: "#404244", // Elevation 3
+    tabIconDefault: "#666666",
+    tabIconSelected: primaryRed,
+    link: primaryRed,
+    primary: primaryRed,
+    accent: accentRed,
+    border: "#E5E5E5",
+    searchBackground: "#F5F5F5",
+    success: "#4CAF50",
+    error: "#F44336",
+    backgroundRoot: "#FFFFFF", // Elevation 0
+    backgroundDefault: "#FFFFFF", // Elevation 1
+    backgroundSecondary: "#F9F9F9", // Elevation 2
+    backgroundTertiary: "#F5F5F5", // Elevation 3
   },
 };
 
@@ -54,39 +68,32 @@ export const BorderRadius = {
 };
 
 export const Typography = {
-  h1: {
-    fontSize: 32,
-    lineHeight: 40,
-    fontWeight: "700" as const,
-  },
-  h2: {
+  headingLarge: {
     fontSize: 28,
-    lineHeight: 36,
     fontWeight: "700" as const,
   },
-  h3: {
+  headingMedium: {
+    fontSize: 22,
+    fontWeight: "600" as const,
+  },
+  bodyLarge: {
+    fontSize: 17,
+    fontWeight: "400" as const,
+  },
+  bodyRegular: {
+    fontSize: 15,
+    fontWeight: "400" as const,
+  },
+  priceLarge: {
     fontSize: 24,
-    lineHeight: 32,
+    fontWeight: "700" as const,
+  },
+  priceRegular: {
+    fontSize: 19,
     fontWeight: "600" as const,
   },
-  h4: {
-    fontSize: 20,
-    lineHeight: 28,
-    fontWeight: "600" as const,
-  },
-  body: {
-    fontSize: 16,
-    lineHeight: 24,
-    fontWeight: "400" as const,
-  },
-  small: {
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: "400" as const,
-  },
-  link: {
-    fontSize: 16,
-    lineHeight: 24,
+  caption: {
+    fontSize: 13,
     fontWeight: "400" as const,
   },
 };
