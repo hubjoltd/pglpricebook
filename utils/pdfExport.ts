@@ -155,7 +155,7 @@ export const generatePricePDF = async (
       </div>
 
       <div class="contact-info">
-        <div class="contact-item"><strong>Phone:</strong> +63 XXX XXX XXXX</div>
+        <div class="contact-item"><strong>Phone:</strong> +91 XXX XXX XXXX</div>
         <div class="contact-item"><strong>Email:</strong> sales@pgl.com</div>
         <div class="contact-item"><strong>Website:</strong> www.pgl.com</div>
       </div>
@@ -175,7 +175,7 @@ export const generatePricePDF = async (
             <tr>
               <td class="product-name">${product.name}</td>
               <td class="category">${product.category || "-"}</td>
-              <td class="price">₱${product[priceKey].toFixed(2)}</td>
+              <td class="price">₹${product[priceKey].toFixed(2)}</td>
             </tr>
           `
             )

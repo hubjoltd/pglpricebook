@@ -46,7 +46,7 @@ export function ProductCard({ product, priceType, onPress }: ProductCardProps) {
               },
             ]}
           >
-            ₱{price.toFixed(2)}
+            ₹{price.toFixed(2)}
           </ThemedText>
         </View>
       </View>

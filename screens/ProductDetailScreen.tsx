@@ -146,7 +146,7 @@ export default function ProductDetailScreen({ route }: ProductDetailScreenProps)
                 },
               ]}
             >
-              ₱{product.retailPrice.toFixed(2)}
+              ₹{product.retailPrice.toFixed(2)}
             </ThemedText>
           </View>
 
@@ -167,7 +167,7 @@ export default function ProductDetailScreen({ route }: ProductDetailScreenProps)
                 },
               ]}
             >
-              ₱{product.wholesalePrice.toFixed(2)}
+              ₹{product.wholesalePrice.toFixed(2)}
             </ThemedText>
           </View>
         </View>
