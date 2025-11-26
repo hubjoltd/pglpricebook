@@ -1,13 +1,13 @@
 import React from "react";
 import { StyleSheet, ScrollView, View, Linking } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ThemedText } from "@/components/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
-import { useScreenInsets } from "@/hooks/useScreenInsets";
 import { Spacing, Typography } from "@/constants/theme";
 
 export default function PrivacyPolicyScreen() {
   const { theme } = useTheme();
-  const insets = useScreenInsets();
+  const insets = useSafeAreaInsets();
 
   const handleEmailPress = () => {
     Linking.openURL("mailto:pglenterprisessolutions2028@gmail.com");
@@ -18,7 +18,7 @@ export default function PrivacyPolicyScreen() {
       style={[styles.container, { backgroundColor: theme.backgroundRoot }]}
       contentContainerStyle={{
         paddingTop: Spacing.lg,
-        paddingBottom: insets.paddingBottom,
+        paddingBottom: insets.bottom + Spacing.xl,
         paddingHorizontal: Spacing.lg,
       }}
     >
