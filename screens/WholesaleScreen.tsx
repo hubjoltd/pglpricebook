@@ -1,23 +1,30 @@
 import React, { useState, useEffect, useLayoutEffect } from "react";
 import { View, StyleSheet, FlatList, Pressable, ActivityIndicator, Alert } from "react-native";
 import { useNavigation } from "@react-navigation/native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Feather } from "@expo/vector-icons";
+import { RootStackParamList } from "@/navigation/RootNavigator";
 import { ThemedText } from "@/components/ThemedText";
 import { SearchBar } from "@/components/SearchBar";
 import { ProductCard } from "@/components/ProductCard";
+import { CategoryFilter } from "@/components/CategoryFilter";
 import { useTheme } from "@/hooks/useTheme";
 import { useScreenInsets } from "@/hooks/useScreenInsets";
 import { Product } from "@/types/product";
 import { getProducts } from "@/utils/storage";
 import { generatePricePDF } from "@/utils/pdfExport";
+import { getUniqueCategories } from "@/utils/categories";
 import { Spacing, Typography } from "@/constants/theme";
+
+type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 export default function WholesaleScreen() {
   const { theme } = useTheme();
-  const navigation = useNavigation();
+  const navigation = useNavigation<NavigationProp>();
   const insets = useScreenInsets();
   const [products, setProducts] = useState<Product[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   useLayoutEffect(() => {
@@ -36,7 +43,13 @@ export default function WholesaleScreen() {
 
   useEffect(() => {
     loadProducts();
-  }, []);
+
+    const unsubscribe = navigation.addListener("focus", () => {
+      loadProducts();
+    });
+
+    return unsubscribe;
+  }, [navigation]);
 
   const loadProducts = async () => {
     try {
@@ -57,9 +70,13 @@ export default function WholesaleScreen() {
     }
   };
 
-  const filteredProducts = products.filter((product) =>
-    product.name.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const categories = getUniqueCategories(products);
+  
+  const filteredProducts = products.filter((product) => {
+    const matchesSearch = product.name.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesCategory = selectedCategory === null || product.category === selectedCategory;
+    return matchesSearch && matchesCategory;
+  });
 
   if (loading) {
     return (
@@ -72,10 +89,21 @@ export default function WholesaleScreen() {
   return (
     <View style={[styles.container, { backgroundColor: theme.backgroundRoot }]}>
       <SearchBar value={searchQuery} onChangeText={setSearchQuery} placeholder="Search products..." />
+      <CategoryFilter
+        categories={categories}
+        selectedCategory={selectedCategory}
+        onSelectCategory={setSelectedCategory}
+      />
       <FlatList
         data={filteredProducts}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <ProductCard product={item} priceType="wholesale" />}
+        renderItem={({ item }) => (
+          <ProductCard
+            product={item}
+            priceType="wholesale"
+            onPress={() => navigation.navigate("ProductDetail", { product: item })}
+          />
+        )}
         contentContainerStyle={{
           paddingTop: Spacing.sm,
           paddingBottom: insets.paddingBottom,

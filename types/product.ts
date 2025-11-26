@@ -5,4 +5,5 @@ export interface Product {
   wholesalePrice: number;
   description?: string;
   category?: string;
+  imageUrl?: string;
 }

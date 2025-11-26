@@ -1,15 +1,56 @@
-import React from "react";
-import { View, StyleSheet, ScrollView } from "react-native";
+import React, { useState, useEffect } from "react";
+import { View, StyleSheet, ScrollView, Pressable, ActivityIndicator, Alert } from "react-native";
 import Constants from "expo-constants";
+import { Feather } from "@expo/vector-icons";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { useTheme } from "@/hooks/useTheme";
 import { useScreenInsets } from "@/hooks/useScreenInsets";
 import { Spacing, BorderRadius, Typography } from "@/constants/theme";
+import { syncPrices, getLastSyncTime, setLastSyncTime } from "@/utils/priceSync";
 
 export default function SettingsScreen() {
   const { theme } = useTheme();
   const insets = useScreenInsets();
+  const [syncing, setSyncing] = useState(false);
+  const [lastSync, setLastSync] = useState<string | null>(null);
+
+  useEffect(() => {
+    loadLastSyncTime();
+  }, []);
+
+  const loadLastSyncTime = async () => {
+    const timestamp = await getLastSyncTime();
+    if (timestamp) {
+      const date = new Date(timestamp);
+      setLastSync(date.toLocaleString());
+    }
+  };
+
+  const handleSyncPrices = async () => {
+    setSyncing(true);
+    try {
+      const result = await syncPrices();
+      const now = Date.now();
+      await setLastSyncTime(now);
+      await loadLastSyncTime();
+
+      if (result.success) {
+        Alert.alert(
+          "Sync Complete",
+          result.updatedCount > 0
+            ? `${result.updatedCount} product price(s) updated successfully.`
+            : "All prices are up to date."
+        );
+      } else {
+        Alert.alert("Sync Failed", "Unable to sync prices. Please try again.");
+      }
+    } catch (error) {
+      Alert.alert("Error", "An error occurred while syncing prices.");
+    } finally {
+      setSyncing(false);
+    }
+  };
 
   return (
     <ScrollView
@@ -54,6 +95,58 @@ export default function SettingsScreen() {
             >
               Yes
             </ThemedText>
+          </View>
+        </ThemedView>
+      </View>
+
+      <View style={styles.section}>
+        <ThemedText
+          style={[
+            styles.sectionTitle,
+            { fontSize: Typography.headingMedium.fontSize, fontWeight: Typography.headingMedium.fontWeight },
+          ]}
+        >
+          Price Sync
+        </ThemedText>
+        <ThemedView
+          style={[
+            styles.card,
+            { backgroundColor: theme.backgroundDefault, borderColor: theme.border },
+          ]}
+        >
+          <View style={styles.settingRow}>
+            <View style={{ flex: 1 }}>
+              <ThemedText style={[styles.label, { fontSize: Typography.bodyRegular.fontSize }]}>
+                Sync Product Prices
+              </ThemedText>
+              {lastSync && (
+                <ThemedText
+                  style={[
+                    styles.syncSubtext,
+                    { color: theme.textSecondary, fontSize: Typography.caption.fontSize },
+                  ]}
+                >
+                  Last synced: {lastSync}
+                </ThemedText>
+              )}
+            </View>
+            <Pressable
+              onPress={handleSyncPrices}
+              disabled={syncing}
+              style={({ pressed }) => [
+                styles.syncButton,
+                {
+                  backgroundColor: theme.primary,
+                  opacity: pressed || syncing ? 0.7 : 1,
+                },
+              ]}
+            >
+              {syncing ? (
+                <ActivityIndicator size="small" color={theme.buttonText} />
+              ) : (
+                <Feather name="refresh-cw" size={18} color={theme.buttonText} />
+              )}
+            </Pressable>
           </View>
         </ThemedView>
       </View>
@@ -203,5 +296,15 @@ const styles = StyleSheet.create({
   helpText: {
     marginTop: Spacing.xs,
     lineHeight: 20,
+  },
+  syncButton: {
+    width: 44,
+    height: 44,
+    borderRadius: BorderRadius.full,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  syncSubtext: {
+    marginTop: Spacing.xs,
   },
 });

@@ -1,5 +1,6 @@
 import React from "react";
 import { View, StyleSheet, Pressable } from "react-native";
+import { Image } from "expo-image";
 import { ThemedText } from "@/components/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
 import { Product } from "@/types/product";
@@ -28,21 +29,26 @@ export function ProductCard({ product, priceType, onPress }: ProductCardProps) {
       ]}
     >
       <View style={styles.content}>
-        <ThemedText style={[styles.name, { fontSize: Typography.bodyLarge.fontSize }]}>
-          {product.name}
-        </ThemedText>
-        <ThemedText
-          style={[
-            styles.price,
-            {
-              color: priceType === "retail" ? theme.primary : theme.text,
-              fontSize: Typography.priceRegular.fontSize,
-              fontWeight: Typography.priceRegular.fontWeight,
-            },
-          ]}
-        >
-          ₱{price.toFixed(2)}
-        </ThemedText>
+        {product.imageUrl && (
+          <Image source={{ uri: product.imageUrl }} style={styles.image} contentFit="cover" />
+        )}
+        <View style={styles.info}>
+          <ThemedText style={[styles.name, { fontSize: Typography.bodyLarge.fontSize }]}>
+            {product.name}
+          </ThemedText>
+          <ThemedText
+            style={[
+              styles.price,
+              {
+                color: priceType === "retail" ? theme.primary : theme.text,
+                fontSize: Typography.priceRegular.fontSize,
+                fontWeight: Typography.priceRegular.fontWeight,
+              },
+            ]}
+          >
+            ₱{price.toFixed(2)}
+          </ThemedText>
+        </View>
       </View>
     </Pressable>
   );
@@ -57,6 +63,17 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: Spacing.lg,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.md,
+  },
+  image: {
+    width: 64,
+    height: 64,
+    borderRadius: BorderRadius.xs,
+  },
+  info: {
+    flex: 1,
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
