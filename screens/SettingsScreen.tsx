@@ -1,25 +1,29 @@
 import React, { useState, useEffect } from "react";
-import { View, StyleSheet, ScrollView, Pressable, ActivityIndicator, Alert } from "react-native";
+import { View, StyleSheet, ScrollView, Pressable, ActivityIndicator, Alert, Platform, Linking } from "react-native";
 import Constants from "expo-constants";
 import { Feather } from "@expo/vector-icons";
-import { useNavigation } from "@react-navigation/native";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import * as WebBrowser from "expo-web-browser";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { useTheme } from "@/hooks/useTheme";
 import { useScreenInsets } from "@/hooks/useScreenInsets";
 import { Spacing, BorderRadius, Typography } from "@/constants/theme";
 import { syncPrices, getLastSyncTime, setLastSyncTime } from "@/utils/priceSync";
-import { RootStackParamList } from "@/navigation/RootNavigator";
-
-type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 export default function SettingsScreen() {
   const { theme } = useTheme();
   const insets = useScreenInsets();
-  const navigation = useNavigation<NavigationProp>();
   const [syncing, setSyncing] = useState(false);
   const [lastSync, setLastSync] = useState<string | null>(null);
+
+  const handlePrivacyPolicy = async () => {
+    const privacyUrl = "/privacy-policy";
+    if (Platform.OS === "web") {
+      Linking.openURL(privacyUrl);
+    } else {
+      await WebBrowser.openBrowserAsync(`https://pglpricebook.replit.app${privacyUrl}`);
+    }
+  };
 
   useEffect(() => {
     loadLastSyncTime();
@@ -279,7 +283,7 @@ export default function SettingsScreen() {
           ]}
         >
           <Pressable
-            onPress={() => navigation.navigate("PrivacyPolicy")}
+            onPress={handlePrivacyPolicy}
             style={({ pressed }) => [
               styles.linkRow,
               { opacity: pressed ? 0.7 : 1 },
@@ -288,7 +292,7 @@ export default function SettingsScreen() {
             <ThemedText style={[styles.label, { fontSize: Typography.bodyRegular.fontSize }]}>
               Privacy Policy
             </ThemedText>
-            <Feather name="chevron-right" size={20} color={theme.textSecondary} />
+            <Feather name="external-link" size={18} color={theme.textSecondary} />
           </Pressable>
         </ThemedView>
       </View>
