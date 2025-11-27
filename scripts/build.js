@@ -21,17 +21,17 @@ function main() {
   console.log("Moving build to static-build...");
   fs.renameSync("dist", "static-build");
 
-  // Copy static pages from public folder (Privacy Policy, etc.)
-  console.log("Copying static pages...");
+  // Copy all files from public folder (Privacy Policy, verification files, etc.)
+  console.log("Copying public files...");
   const publicDir = path.join(__dirname, "..", "public");
   if (fs.existsSync(publicDir)) {
-    // Copy privacy-policy folder
-    const privacySource = path.join(publicDir, "privacy-policy");
-    const privacyDest = path.join("static-build", "privacy-policy");
-    if (fs.existsSync(privacySource)) {
-      fs.cpSync(privacySource, privacyDest, { recursive: true });
-      console.log("  - Copied privacy-policy to /privacy-policy/");
-    }
+    const publicFiles = fs.readdirSync(publicDir);
+    publicFiles.forEach(file => {
+      const sourcePath = path.join(publicDir, file);
+      const destPath = path.join("static-build", file);
+      fs.cpSync(sourcePath, destPath, { recursive: true });
+      console.log("  - Copied", file);
+    });
   }
 
   console.log("Build complete!");
